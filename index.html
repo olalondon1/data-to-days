@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data to Days • Study planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ed;color:#112f31;font:16px/1.5 system-ui,sans-serif}main,header,footer{max-width:1070px;margin:auto;padding:20px 28px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #cad3ca;font-weight:800}small,.note{font-size:14px;color:#48615c}.logo{display:inline-block;vertical-align:middle;background:#124941;color:#caff72;border-radius:12px;padding:4px 10px;font-size:22px;margin-right:8px}h1{font-size:clamp(35px,5vw,62px);line-height:1.04;letter-spacing:-.055em;max-width:870px;margin:18px 0 12px}h2{font-size:21px;letter-spacing:-.025em;margin:0 0 12px}p{margin:6px 0 16px}.grid{display:grid;grid-template-columns:1fr 1.12fr;gap:18px;margin:26px 0 18px}section,details{background:white;border:1px solid #d8e0d6;border-radius:22px;padding:24px;min-width:0}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{font-size:14px;font-weight:650}input,select,button{font:inherit;border:1px solid #afc3bb;border-radius:10px;background:#fff;color:inherit;padding:11px;min-width:0}input,select{display:block;width:100%;margin-top:6px;font-size:16px;background:#fafbf7}button,summary{cursor:pointer;font-weight:700}button:hover{background:#e0f6cc}button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #ff9e40;outline-offset:2px}#result{background:#103f39;color:white;border:0;position:relative;overflow:hidden}#result:before{content:"";position:absolute;right:-90px;top:-110px;width:240px;height:240px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 12px,#ffffff15 13px 14px);pointer-events:none}.kicker{letter-spacing:.12em;font-size:12px;font-weight:800;text-transform:uppercase;color:#32705e}#result .kicker,#count{color:#caff78}#count{font-size:70px;line-height:1.2;letter-spacing:-.065em}#result .note{color:#d4e5de}.track{height:10px;background:#42655f;border-radius:5px;overflow:hidden;margin:6px 0 15px}.track div{height:100%;background:#caff78}#audioBar{background:#78dce1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.accent{background:#caff78;border-color:transparent;color:#123831}.lesson{margin-top:16px;border-top:1px solid #dde4db;padding-top:12px}summary{font-size:18px}details{margin-top:14px}footer{font-size:13px;flex-wrap:wrap}#checks{display:flex;flex-wrap:wrap;gap:8px}#checks label{border:1px solid #d4dfd1;padding:8px;border-radius:10px;cursor:pointer}#checks input{display:inline;width:auto;margin:0 5px 0 0;accent-color:#175b48}#checks label:has(:checked){background:#d9fba6}#status{font-size:14px;margin-top:8px}#answers button[aria-pressed=true]{background:#124941;color:white}a{color:inherit}input:invalid{border-color:#a34122}
+@media(max-width:720px){.grid{grid-template-columns:1fr}main,header,footer{padding:14px}section,details{padding:18px}header small{font-size:11px}.inputs{gap:10px}.row{flex-wrap:wrap}#count{font-size:56px}}
+</style>
+<header><span><span class="logo" aria-hidden="true">↗</span>Data to Days</span><small>by Olanrewaju Adeniran</small></header>
+<main>
+<h1>How many lessons fit in your data bundle?</h1>
+<p>Set a weekly goal. Compare video with audio. Keep some data for everyday life.</p>
+<div class="grid">
+<section><h2>Plan your week</h2>
+<div class="inputs">
+<label>Available data (GB)<input id="gb" type="number" min="0" max="10000" step="any" value="2" required></label>
+<label>Reserve (%)<input id="reserve" type="number" min="0" max="100" value="10" required></label>
+<label>Minutes per lesson<input id="mins" type="number" min="1" max="1440" value="30" required></label>
+<label>Lessons this week<input id="goal" type="number" min="1" max="7" value="7" required></label>
+<label>Video (Mbps)<input id="video" type="number" min="0.01" max="100" step="any" value="2" required></label>
+<label>Audio (kbps)<input id="audio" type="number" min="8" max="1536" step="any" value="128" required></label>
+</div>
+<div class="lesson note">Use the average stream bitrate, not a speed test result. These starting values are examples. Actual usage varies with quality, ads and buffering.</div>
+</section>
+<section id="result" aria-live="polite">
+<div class="kicker">Your video budget</div>
+<div id="warning"></div>
+<div id="valid"><strong id="count"></strong> <b>full lessons</b>
+<p id="budget"></p>
+<div class="row"><b>Video</b><span id="vlabel"></span></div><div class="track"><div id="videoBar"></div></div>
+<div class="row"><b>Audio only</b><span id="alabel"></span></div><div class="track"><div id="audioBar"></div></div>
+<p id="mix"></p><div class="note" id="tip"></div></div>
+</section>
+</div>
+<section><div class="row"><h2>My weekly learning goal</h2><span class="kicker" id="progress"></span></div>
+<label>What will you be able to do by the end of the week?<input id="skill" maxlength="115" placeholder="Example — explain why Wi-Fi bars and internet speed can disagree"></label>
+<p class="note">After each lesson, close your notes and explain one idea from memory. Tick the session when you finish.</p>
+<div id="checks"></div>
+<div class="actions"><button class="accent" id="download">Save plan as text</button><button id="reset">Clear session ticks</button></div>
+<div id="status" role="status"></div>
+</section>
+<details><summary>Learn the network math in 60 seconds</summary>
+<p>One byte is eight bits. A stream uses data over time, so multiply its average bitrate by the number of seconds and divide by eight. Here 1 GB means 1,000 MB and 1 Mbps means 1,000 kbps.</p>
+<p id="formula"></p>
+<p>A faster connection can finish a download sooner. The same file still contains the same number of bytes. Streaming apps may choose higher quality on a faster connection.</p>
+<b>Quick check — How much data does 10 minutes at 1 Mbps use?</b>
+<div class="actions" id="answers"><button>10 MB</button><button>75 MB</button><button>600 MB</button></div><p id="feedback" role="status"></p>
+</details>
+<details><summary>Try a seven-session networking challenge</summary>
+<ol><li>Explain the difference between a bit and a byte.</li><li>Predict the size of a five-minute stream at 2 Mbps. Check it above.</li><li>Compare audio and video for the same lesson. What would you lose without the visuals?</li><li>Draw the path from your phone through the router to a website.</li><li>Explain how a device can have strong Wi-Fi while the router has no internet connection.</li><li>Write a troubleshooting checklist for a page that loads on one device but fails on another.</li><li>Teach a friend how to plan one week of study on a limited bundle.</li></ol>
+</details>
+</main>
+<footer><span>No account or analytics. Your entries stay in this browser.</span><a href="https://github.com/olalondon1/data-to-days">Source and feedback ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const keys=['gb','reserve','mins','goal','video','audio'];
+const fmt=n=>Number(n.toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4});
+const text=(id,s)=>el(id).textContent=s;
+const storageKey='data-to-days-v1';
+let ticks=[],plan='';
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(saved){for(const id of [...keys,'skill'])el(id).value=saved[id];ticks=saved.ticks}
+}catch{}
+function calculate(gb,reserve,minutes,goal,video,audio){
+ const budget=gb*10*(100-reserve),v=video*minutes*60/8,a=audio*minutes*60/8000;
+ const fits=(amount,cost)=>Math.floor(amount/cost+1e-10);
+ const videos=fits(budget,v),audios=fits(budget,a);
+ let x=Math.min(goal,videos);
+ const achievable=Math.min(goal,Math.max(videos,audios));
+ while(x>0 && x*v+(achievable-x)*a>budget+1e-8)x--;
+ return {budget,v,a,videos,audios,x,y:achievable-x,achievable};
+}
+function render(){
+ const valid=keys.every(k=>el(k).validity.valid);
+ el('valid').hidden=!valid;el('download').disabled=!valid;
+ text('warning',valid?'':'Check the highlighted inputs. Choose 1–7 lessons and a reserve from 0 to 100%.');
+ if(!valid){text('formula','Enter valid numbers to see the calculation.');return}
+ const values=keys.map(k=>Number(el(k).value)),[gb,res,m,g,vb]=values;
+ const {budget,v,a,videos,audios,x,y,achievable}=calculate(...values);
+ text('count',fmt(videos));text('budget',fmt(budget)+' MB available after your reserve.');
+ for(const [id,label,cost,n] of [['videoBar','vlabel',v,videos],['audioBar','alabel',a,audios]]){
+ text(label,fmt(cost)+' MB each · '+fmt(n)+' fit');
+ el(id).style.width=(100*Math.min(g,n)/g)+'%';
+ }
+ text('mix',achievable?'This week: '+x+' video + '+y+' audio = '+achievable+' of '+g+' lessons.':'No full lesson fits. Try a shorter session or use offline notes.');
+ text('tip',(g>achievable?'Plan '+(g-achievable)+' more with offline materials. ':'')+'Bars show the share of your goal covered. Use audio only when available and suitable.');
+ text('formula',vb+' Mbps × '+m*60+' seconds ÷ 8 = '+fmt(v)+' MB per video lesson. Your budget covers '+fmt(videos)+' complete video lessons.');
+ const checks=el('checks');
+ if(checks.children.length!==g){
+ checks.replaceChildren();
+ for(let i=0;i<g;i++){
+ const label=document.createElement('label'),c=document.createElement('input');
+ c.type='checkbox';c.checked=!!ticks[i];c.onchange=()=>{ticks[i]=c.checked;render()};
+ label.append(c,'Lesson '+(i+1));checks.append(label);
+ }}
+ const done=ticks.slice(0,g).filter(Boolean).length;text('progress',done+' / '+g+' complete');
+ plan=['Data to Days',el('skill').value||'My weekly study plan',gb+' GB, '+res+'% reserved, '+m+' minutes per lesson',el('mix').textContent,el('tip').textContent,el('formula').textContent,...Array.from(checks.children,(l,i)=>(ticks[i]?'[x] ':'[ ] ')+l.textContent+' — What can I explain now?')].join('\n');
+ try{localStorage.setItem(storageKey,JSON.stringify({...Object.fromEntries([...keys,'skill'].map(k=>[k,el(k).value])),ticks}));text('status','Saved on this device. Clear ticks to start a new week.')}catch{text('status','Storage unavailable. Save your plan before closing.')}
+}
+for(const k of [...keys,'skill'])el(k).oninput=render;
+el('reset').onclick=()=>{ticks=[];el('checks').replaceChildren();render()};
+el('download').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([plan],{type:'text/plain'}));link.download='study-plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
+el('answers').onclick=e=>{if(e.target.tagName!=='BUTTON')return;for(const b of el('answers').children)b.setAttribute('aria-pressed',String(b===e.target));text('feedback',e.target.textContent==='75 MB'?'Correct. 600 seconds × 1 megabit per second ÷ 8 = 75 MB.':'Try again. Convert 10 minutes to 600 seconds, then divide the megabits by 8.')};
+render();
+</script>
+</html>
